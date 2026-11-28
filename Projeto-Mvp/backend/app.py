@@ -5,11 +5,11 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
-from api.routes.auth import auth_bp
-from api.routes.health import health_bp
-from api.routes.profile import profile_bp
 from backend.database import initialize_database
 from backend.errors import ApiError
+from backend.routes.auth import auth_bp
+from backend.routes.health import health_bp
+from backend.routes.profile import profile_bp
 
 
 def create_app():

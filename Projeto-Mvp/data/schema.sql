@@ -30,3 +30,31 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     estado TEXT CHECK (estado IS NULL OR length(estado) = 2),
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Tabelas importadas do banco Notaê legado.
+-- A tabela alunos preserva a nota única original sem convertê-la em cinco notas.
+CREATE TABLE IF NOT EXISTS alunos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    nota_enem REAL,
+    cidade TEXT,
+    cpf TEXT,
+    idade INTEGER,
+    telefone TEXT,
+    email TEXT,
+    senha TEXT
+);
+
+CREATE TABLE IF NOT EXISTS cursos_ies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    instituicao TEXT NOT NULL,
+    curso TEXT NOT NULL,
+    nota_corte REAL NOT NULL,
+    cidade TEXT NOT NULL,
+    uf TEXT,
+    turno TEXT,
+    pesos_json TEXT,
+    slug TEXT UNIQUE
+);
+CREATE INDEX IF NOT EXISTS idx_cursos_ies_instituicao ON cursos_ies(instituicao);
+CREATE INDEX IF NOT EXISTS idx_cursos_ies_cidade ON cursos_ies(cidade);

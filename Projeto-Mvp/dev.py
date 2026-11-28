@@ -19,7 +19,7 @@ SERVICES = [
             sys.executable,
             "-m",
             "uvicorn",
-            "api_uninassau_aracaju:app",
+            "api.courses:app",
             "--host",
             "127.0.0.1",
             "--port",

@@ -213,7 +213,11 @@ function renderCourseCatalog(container, courses) {
     const cutoff = Number.isFinite(Number(course.nota_corte_referencia))
       ? " · Corte " + formatScore(course.nota_corte_referencia)
       : "";
-    details.textContent = (course.turno || "") + cutoff;
+    const location = [course.cidade, course.uf].filter(Boolean).join("/");
+    const metadata = [course.instituicao, location, course.turno]
+      .filter(Boolean)
+      .join(" · ");
+    details.textContent = metadata + cutoff;
 
     item.append(name, details);
     container.appendChild(item);

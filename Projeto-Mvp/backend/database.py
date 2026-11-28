@@ -27,7 +27,26 @@ def get_connection():
 
 
 def initialize_database():
-    """Cria as tabelas definidas no schema.sql, sem inserir dados fictícios."""
+    """Cria o esquema ativo e carrega o catálogo de cursos de referência."""
     schema = SCHEMA_PATH.read_text(encoding="utf-8")
+    course_seed = PROJECT_ROOT / "data" / "cursos_ies_seed.sql"
     with get_connection() as connection:
         connection.executescript(schema)
+        _ensure_course_columns(connection)
+        if course_seed.exists():
+            connection.executescript(course_seed.read_text(encoding="utf-8"))
+
+
+def _ensure_course_columns(connection):
+    """Completa colunas de catálogo em bancos criados pela estrutura anterior."""
+    existing = {
+        row["name"] for row in connection.execute("PRAGMA table_info(cursos_ies)")
+    }
+    for name, declaration in (
+        ("uf", "TEXT"),
+        ("turno", "TEXT"),
+        ("pesos_json", "TEXT"),
+        ("slug", "TEXT"),
+    ):
+        if name not in existing:
+            connection.execute(f"ALTER TABLE cursos_ies ADD COLUMN {name} {declaration}")
