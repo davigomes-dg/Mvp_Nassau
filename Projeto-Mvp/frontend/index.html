@@ -7,6 +7,94 @@
     <title>Notaê — notas e oportunidades</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <script type="module" src="assets/js/script.js"></script>
+
+    <style>
+        .a11y-wrapper {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;;
+        }
+        .a11y-btn-main {
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 2px solid #102a43;
+            background: #ffffff;
+            color: #102a43;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(16, 42, 67, 0.2);
+        }
+        .a11y-panel {
+            margin-top: 8px;
+            padding: 12px;
+            width: 220px;
+            border-radius: 12px;
+            border: 2px solid #102a43;
+            background: #ffffff;
+            color: #102a43;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 10px 28px rgba(16, 42, 67, 0.25);
+        }
+        .a11y-panel[hidden] {
+            display: none;
+        }
+        .a11y-title {
+            margin: 0 0 2px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .a11y-panel button {
+            padding: 8px 10px;
+            text-align: left;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #102a43;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .a11y-panel button:hover {
+            background: #e2e8f0;
+        }
+        body.a11y-high-contrast,
+        body.a11y-high-contrast .site-header,
+        body.a11y-high-contrast .site-footer,
+        body.a11y-high-contrast .content-card,
+        body.a11y-high-contrast input,
+        body.a11y-high-contrast select,
+        body.a11y-high-contrast textarea {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            border-color: #ffff00 !important;
+        }
+        body.a11y-high-contrast a,
+        body.a11y-high-contrast .eyebrow,
+        body.a11y-high-contrast .muted,
+        body.a11y-high-contrast .small-note,
+        body.a11y-high-contrast .section-hint {
+            color: #ffff00 !important;
+        }
+        body.a11y-high-contrast .a11y-btn-main,
+        body.a11y-high-contrast .a11y-panel,
+        body.a11y-high-contrast .a11y-panel button {
+            background-color: #000000 !important;
+            color: #ffff00 !important;
+            border-color: #ffff00 !important;
+        }
+        body.a11y-readable-spacing,
+        body.a11y-readable-spacing * {
+            line-height: 1.75 !important;
+            letter-spacing: 0.03em !important;
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -171,8 +259,79 @@
         </section>
     </main>
 
+    <div class="a11y-wrapper" aria-label="Menu de acessibilidade">
+        <button type="button" id="a11y-toggle" class="a11y-btn-main" aria-expanded="false" aria-controls="a11y-panel">
+            Acessibilidade
+        </button>
+
+        <div id="a11y-panel" class="a11y-panel" hidden>
+            <p class="a11y-title">Acessibilidade</p>
+            <button type="button" id="a11y-font-inc">A+ Aumentar fonte</button>
+            <button type="button" id="a11y-font-dec">A- Diminuir fonte</button>
+            <button type="button" id="a11y-contrast">Alto contraste</button>
+            <button type="button" id="a11y-spacing">Mais espaçamento</button>
+            <button type="button" id="a11y-reset">Restaurar padrão</button>
+        </div>
+    </div>
+
     <footer class="site-footer">
         <p>Notaê · Uma referência para planejar seus próximos passos.</p>
     </footer>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = "notae_a11y_v1";
+            const toggleBtn = document.getElementById("a11y-toggle");
+            const panel = document.getElementById("a11y-panel");
+            if (!toggleBtn || !panel) return;
+
+            const defaultState = { fontScale: 100, highContrast: false, readableSpacing: false };
+            let state = defaultState;
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (saved) state = { ...defaultState, ...saved };
+            } catch {}
+
+            function applyState() {
+                document.documentElement.style.fontSize = state.fontScale + "%";
+                document.body.classList.toggle("a11y-high-contrast", state.highContrast);
+                document.body.classList.toggle("a11y-readable-spacing", state.readableSpacing);
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            }
+
+            toggleBtn.addEventListener("click", () => {
+                const isOpen = !panel.hidden;
+                panel.hidden = isOpen;
+                toggleBtn.setAttribute("aria-expanded", String(!isOpen));
+            });
+
+            document.getElementById("a11y-font-inc").addEventListener("click", () => {
+                state.fontScale = Math.min(130, state.fontScale + 10);
+                applyState();
+            });
+
+            document.getElementById("a11y-font-dec").addEventListener("click", () => {
+                state.fontScale = Math.max(85, state.fontScale - 10);
+                applyState();
+            });
+
+            document.getElementById("a11y-contrast").addEventListener("click", () => {
+                state.highContrast = !state.highContrast;
+                applyState();
+            });
+
+            document.getElementById("a11y-spacing").addEventListener("click", () => {
+                state.readableSpacing = !state.readableSpacing;
+                applyState();
+            });
+
+            document.getElementById("a11y-reset").addEventListener("click", () => {
+                state = { ...defaultState };
+                applyState();
+            });
+
+            applyState();
+        })();
+    </script>
 </body>
 </html>
