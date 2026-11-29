@@ -1,3 +1,4 @@
+
 import {
   apiRequest,
   checkApi,
@@ -255,21 +256,112 @@ async function loadCourses() {
   }
 }
 
-function renderSimulation(result) {
+function normalizeLocation(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLocaleLowerCase("pt-BR");
+}
+
+function getCompatibility(difference) {
+  if (difference >= 20) return "Alta";
+  if (difference >= 0) return "Boa";
+  if (difference >= -20) return "Próxima";
+  return "Baixa";
+}
+
+function renderSimulation(result, studentLocation = {}) {
   const summary = document.querySelector("#simulation-summary");
-  const unit = result.unidade ? "Unidade: " + result.unidade : "";
-  const location = result.local_informado
-    ? "Local informado: " + result.local_informado
-    : "";
-  summary.textContent = [unit, location].filter(Boolean).join(" · ");
+  const unit = result.unidade ? "Instituições: " + result.unidade : "";
+  const city = String(studentLocation.cidade || "").trim();
+  const uf = String(studentLocation.estado || "").trim();
+  const localLabel = [city, uf].filter(Boolean).join("/");
+  summary.textContent = [
+    unit,
+    localLabel ? "Sua localização: " + localLabel : "Localização não informada",
+  ].filter(Boolean).join(" · ");
+
+  const normalizedStudentCity = normalizeLocation(city);
+  const normalizedStudentUf = normalizeLocation(uf);
+
+  const courses = (Array.isArray(result.resultados) ? result.resultados : [])
+    .map((course) => {
+      const difference = Number(course.diferenca_pontos);
+      const hasDifference = Number.isFinite(difference);
+      const courseCity = normalizeLocation(course.cidade);
+      const courseUf = normalizeLocation(course.uf);
+      const sameCity = Boolean(
+        normalizedStudentCity && courseCity &&
+        normalizedStudentCity === courseCity &&
+        (!normalizedStudentUf || !courseUf || normalizedStudentUf === courseUf)
+      );
+      const sameState = Boolean(
+        normalizedStudentUf && courseUf && normalizedStudentUf === courseUf
+      );
+      const reachesCutoff = typeof course.alcanca_corte === "boolean"
+        ? course.alcanca_corte
+        : hasDifference && difference >= 0;
+
+      let locationStatus = "Localização da instituição não informada";
+      if (sameCity) {
+        locationStatus = "Instituição na sua cidade";
+      } else if (sameState) {
+        locationStatus = "Instituição no seu estado";
+      } else if (courseCity || courseUf) {
+        locationStatus = "Instituição em " +
+          [course.cidade, course.uf].filter(Boolean).join("/");
+      }
+
+      return {
+        ...course,
+        _difference: hasDifference ? difference : null,
+        _sameCity: sameCity,
+        _sameState: sameState,
+        _reachesCutoff: reachesCutoff,
+        _compatibility: hasDifference ? getCompatibility(difference) : "Indisponível",
+        _locationStatus: locationStatus,
+      };
+    })
+    .sort((a, b) => {
+      // Primeiro quem atinge o corte; em seguida proximidade geográfica;
+      // por último, a maior diferença em relação à nota de corte.
+      if (a._reachesCutoff !== b._reachesCutoff) {
+        return Number(b._reachesCutoff) - Number(a._reachesCutoff);
+      }
+      if (a._sameCity !== b._sameCity) {
+        return Number(b._sameCity) - Number(a._sameCity);
+      }
+      if (a._sameState !== b._sameState) {
+        return Number(b._sameState) - Number(a._sameState);
+      }
+      return (b._difference ?? -Infinity) - (a._difference ?? -Infinity);
+    });
 
   simulationResults.replaceChildren();
-  (result.resultados || []).forEach((course) => {
+
+  if (courses.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent =
+      "Não há cursos com pesos cadastrados para realizar a simulação.";
+    simulationResults.appendChild(empty);
+  }
+
+  courses.forEach((course) => {
     const card = document.createElement("article");
     card.className = "result-card";
 
     const name = document.createElement("h3");
-    name.textContent = course.curso;
+    name.textContent = course.curso || "Curso não informado";
+
+    const institution = document.createElement("p");
+    institution.className = "muted";
+    institution.textContent = [
+      course.instituicao,
+      [course.cidade, course.uf].filter(Boolean).join("/"),
+      course.turno,
+    ].filter(Boolean).join(" · ");
 
     const score = document.createElement("div");
     score.className = "result-score";
@@ -281,25 +373,33 @@ function renderSimulation(result) {
 
     const details = document.createElement("div");
     details.className = "result-detail";
+
     const cutoff = document.createElement("span");
-    cutoff.textContent =
-      "Nota de corte de referência: " + formatScore(course.nota_corte_referencia);
-    const differenceValue = Number(course.diferenca_pontos);
+    cutoff.textContent = "Nota de corte de referência: " +
+      formatScore(course.nota_corte_referencia);
+
     const difference = document.createElement("span");
-    difference.textContent =
-      "Diferença: " +
-      (differenceValue > 0 ? "+" : "") +
-      formatScore(differenceValue) +
-      " pontos";
-    details.append(cutoff, difference);
+    difference.textContent = course._difference === null
+      ? "Diferença: indisponível"
+      : "Diferença: " + (course._difference > 0 ? "+" : "") +
+        formatScore(course._difference) + " pontos";
+
+    const compatibility = document.createElement("span");
+    compatibility.textContent = "Compatibilidade: " + course._compatibility;
+
+    const local = document.createElement("span");
+    local.textContent = course._locationStatus;
+
+    details.append(cutoff, difference, compatibility, local);
 
     const badge = document.createElement("span");
-    badge.className = "result-badge" + (course.alcanca_corte ? " is-reached" : "");
-    badge.textContent = course.alcanca_corte
+    badge.className = "result-badge" +
+      (course._reachesCutoff ? " is-reached" : "");
+    badge.textContent = course._reachesCutoff
       ? "Atinge o corte de referência"
       : "Abaixo do corte de referência";
 
-    card.append(name, score, details, badge);
+    card.append(name, institution, score, details, badge);
     simulationResults.appendChild(card);
   });
 
@@ -371,7 +471,7 @@ simulateButton.addEventListener("click", async () => {
       uf: savedLocation.estado || "SE",
     });
 
-    renderSimulation(result);
+    renderSimulation(result, savedLocation);
     showMessage(simulationFeedback, "Perfil salvo e simulação concluída.", "success");
     showMessage(profileFeedback, "Notas e localização salvas no seu perfil.", "success");
   } catch (error) {
