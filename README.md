@@ -5,13 +5,13 @@
 
 ## Participantes
 
-- **Integrante 1:** Davi Francisco Gomes Vieira
-- **Integrante 2:** Davi Gama Cardoso
-- **Integrante 3:** José Humberto Dos Santos Junior
-- **Integrante 4:** Jadson Naatã Serra dos Santos
-- **Integrante 5:** João Felipe Lima Santos de Souza
-- **Integrante 6:** Pablo Sérgio Nascimento dos Santos
-- **Integrante 7:** Saymon Thiago Sales da Cruz
+- **Integrante 1:** Davi Francisco Gomes Vieira / Davi Gomes-dg
+- **Integrante 2:** Davi Gama Cardoso / davigama007
+- **Integrante 3:** José Humberto Dos Santos Junior / Humbertodevpro
+- **Integrante 4:** Jadson Naatã Serra dos Santos / al-bassem
+- **Integrante 5:** João Felipe Lima Santos de Souza / if3lipesz
+- **Integrante 6:** Pablo Sérgio Nascimento dos Santos / pablosergionascimento22-bot
+- **Integrante 7:** Saymon Thiago Sales da Cruz / saymonthiago463
 - **Integrante 8:** Vinicius Eduardo Santos Silva
 
 ---
