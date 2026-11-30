@@ -12,7 +12,7 @@
 - **Integrante 5:** João Felipe Lima Santos de Souza / if3lipesz
 - **Integrante 6:** Pablo Sérgio Nascimento dos Santos / pablosergionascimento22-bot
 - **Integrante 7:** Saymon Thiago Sales da Cruz / saymonthiago463
-- **Integrante 8:** Vinicius Eduardo Santos Silva
+- **Integrante 8:** Vinicius Eduardo Santos Silva / Dudu-094
 
 ---
 
